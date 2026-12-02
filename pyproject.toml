@@ -8,6 +8,7 @@ dependencies = [
     "gradio>=6.32.0",
     "openai-agents>=0.26.0",
     "python-dotenv>=1.2.4",
+    "supabase>=2.34.1",
 ]
 
 [project.scripts]
