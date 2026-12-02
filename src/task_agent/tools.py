@@ -1,27 +1,38 @@
 from agents import function_tool
+from datetime import datetime
 
 from .database import supabase
 from .context import CATEGORIES
 
 
 @function_tool(failure_error_function=None)
-def add_expenses(amount: int, description: str, category: str, date: str):
+def add_expenses(amount: int, description: str, category: str, expense_date: str):
     """
     Use this tool to register user expenses.
     Amount must be a positive integer in the smallest unit of the user's currency (such as cents).
     Date must be in the format ISO 8601 (YYYY-MM-DD), no other format is allowed. 
-    If the date is not provided, the current date must be used.
+    If the user does not specify an expense date, use the current date provided in the agent instructions.
     """
-
-    if category not in CATEGORIES:
-        return "Invalid category."
 
     payload = {
         "amount": amount,
         "description": description,
         "category": category,
-        "date": date,
+        "expense_date": expense_date,
     }
+    
+    if category not in CATEGORIES:
+        return "Invalid category."
+    if amount <= 0:
+        return "Amount must be a positive integer."
+    
+    try:
+        parsed_date = datetime.strptime(expense_date, "%Y-%m-%d")
+
+        if parsed_date.strftime("%Y-%m-%d") != expense_date:
+            return "Invalid date format. Use YYYY-MM-DD."
+    except ValueError:
+        return "Invalid date. Use a valid date in YYYY-MM-DD format."
 
     try:
         supabase.table("expenses").insert(payload).execute()
@@ -30,26 +41,19 @@ def add_expenses(amount: int, description: str, category: str, date: str):
         return f"Error adding expenses: {e}"
 
 
-# @function_tool(failure_error_function=None)
-# def remove_expenses(amount: int, description: str, category: str):
-#     """Use this tool to register user expenses."""
+@function_tool(failure_error_function=None)
+def delete_expenses(id: int, amount: int):
+    """
+    Use this tool to delete user expenses.
+    An expense should only be deleted if the user expressly asks for it.
+    """
 
-#     if category not in CATEGORIES:
-#         return "Invalid category."
-# # 
-#     data = {
-#         "amount": amount,
-#         "description": description,
-#         "category": category,
-#     }
+    try:
+        supabase.table("expenses").delete().eq("id", id).execute()
+    except Exception as e:
+        return f"Error deleting entry: {e}"
 
-#     expenses = load_expenses()
-#     expenses.append(data)
-
-#     with open("src/data/expenses.json", "w", encoding="utf-8") as file:
-#         json.dump(expenses, file, ensure_ascii=False, indent=4)
-
-#     return "Informações salvas com sucesso."
+    return "Expense deleted successfully."
 
 
 @function_tool
@@ -59,3 +63,4 @@ def read_expenses():
     response = supabase.table("expenses").select("*").execute()
 
     return response.data
+    
