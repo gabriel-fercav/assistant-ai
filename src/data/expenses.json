@@ -1,0 +1,27 @@
+[
+    {
+        "amount": 300,
+        "description": "Despesa de luz",
+        "category": "moradia"
+    },
+    {
+        "amount": 200,
+        "description": "Despesa de água",
+        "category": "moradia"
+    },
+    {
+        "amount": 90,
+        "description": "Despesa de biscoito",
+        "category": "alimentacao"
+    },
+    {
+        "amount": 900,
+        "description": "Despesa de água",
+        "category": "moradia"
+    },
+    {
+        "amount": 200,
+        "description": "Despesa de luz",
+        "category": "moradia"
+    }
+]
