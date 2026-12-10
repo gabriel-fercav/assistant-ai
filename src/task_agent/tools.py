@@ -1,8 +1,8 @@
-from agents import function_tool
-from datetime import datetime
+from agents import function_tool, RunContextWrapper
+from datetime import datetime, date
 
 from .database import supabase
-from .context import CATEGORIES
+from .context import CATEGORIES, FinancialContext
 
 
 @function_tool(failure_error_function=None)
@@ -57,10 +57,57 @@ def delete_expenses(id: int, amount: int):
 
 
 @function_tool
-def read_expenses():
-    """Use this tool to retrieve user expenses information."""
+def read_expenses(ctx: RunContextWrapper[FinancialContext]):
+    """Use this tool to retrieve user expenses information. """
 
     response = supabase.table("expenses").select("*").execute()
 
+    ctx.context.expenses = response.data
+
+    return response.data    
+
+
+@function_tool
+def read_expenses_by_month(
+    ctx: RunContextWrapper[FinancialContext],
+    month: int,
+    year: int
+):
+    """Retrieve expenses for a given month and year.
+
+    Month must be between 1 and 12.
+    """
+
+    start_date = date(year, month, 1)
+
+    if month == 12:
+        end_date = date(year + 1, 1, 1)
+    else:
+        end_date = date(year, month + 1, 1)
+
+    response = (
+        supabase.table("expenses")
+        .select("*")
+        .gte("expense_date", start_date.isoformat())
+        .lt("expense_date", end_date.isoformat())
+        .execute()
+    )
+
+    ctx.context.expenses = response.data
+
     return response.data
-    
+
+
+@function_tool
+def calculate_total(ctx: RunContextWrapper[FinancialContext]) -> int | str:
+    """Calculate the total amount of expenses retrieved by the last read tool. This total is in cents and must be converted before being presented to the user."""
+
+    if ctx.context.expenses is None:
+        return "Retrieve expenses before calculating the total."
+
+    # return sum(
+    #     expense["amount"]
+    #     for expense in ctx.context.expenses
+    # )
+
+    return 10

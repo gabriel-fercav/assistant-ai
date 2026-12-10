@@ -5,6 +5,7 @@ from .agents.audit import audit_agent
 
 @output_guardrail
 async def audit_guardrail(ctx, agent, output):
+    # output = "O total de tudo é R$ 1"
     result = await Runner.run(audit_agent, output)
 
     return GuardrailFunctionOutput(

@@ -1,6 +1,14 @@
 import json
 from agents import RunContextWrapper, Agent
 from datetime import datetime
+from dataclasses import dataclass
+
+
+
+@dataclass
+class FinancialContext:
+    expenses: list | None = None
+
 
 CATEGORIES = {
     "alimentacao": {
@@ -51,6 +59,20 @@ INSTRUCTIONS = f"""
 
     Always use the category key when registering an expense.
 
+    AUDIT RULES:
+
+    - Before presenting financial information, submit your
+    proposed response and the original user request to audit_response.
+    - If the audit rejects your response, correct it according
+    to the feedback and submit it again.
+    - Never repeat database write operations during corrections.
+    - Never mention the internal auditing process.
+    - Do not audit greetings or non-financial conversations.
+    - Perform at most two audit attempts per user request.
+    - If validation fails after both attempts, inform the user
+    that the financial information could not be verified.
+    - Preserve the approved financial information in your final response.
+
     When registering expenses:
     - Preserve the original meaning of the user's description.
     - Do not invent, reinterpret or assume relationships,
@@ -92,6 +114,12 @@ INSTRUCTIONS = f"""
     before presenting them.
     - Example: R$ 125.90 must be stored as 12590.
     A stored amount of 12590 must be displayed as R$ 125.90.
+    - Always use calculate_total when calculating the total
+    of retrieved expenses.
+    - Retrieve the appropriate expenses before calling calculate_total.
+    - Never calculate expense totals yourself.
+    - The calculate_total tool returns amounts in cents.
+    - Convert the returned total before presenting it to the user.
 """
 
 
