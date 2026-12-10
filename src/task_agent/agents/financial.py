@@ -2,7 +2,7 @@ import os
 from agents import Agent, ModelSettings
 from dotenv import load_dotenv
 
-from ..tools import add_expenses, read_expenses, delete_expenses, read_expenses_by_month, calculate_total, update_expenses
+from ..tools import add_expenses, read_expenses, delete_expenses, calculate_total, update_expenses
 from .audit import audit_agent
 from ..context import dynamic_instructions
 
@@ -28,5 +28,5 @@ financial_agent = Agent(
     model_settings=ModelSettings(
         parallel_tool_calls=False,
     ),
-    tools=[add_expenses, delete_expenses, update_expenses, read_expenses, read_expenses_by_month, calculate_total, audit_response]
+    tools=[add_expenses, delete_expenses, update_expenses, read_expenses, calculate_total, audit_response]
 )

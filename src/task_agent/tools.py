@@ -57,41 +57,61 @@ def delete_expenses(id: int):
 
 
 @function_tool
-def read_expenses(ctx: RunContextWrapper[FinancialContext]):
-    """Use this tool to retrieve user expenses information. """
-
-    response = supabase.table("expenses").select("*").execute()
-
-    ctx.context.expenses = response.data
-
-    return response.data    
-
-
-@function_tool
-def read_expenses_by_month(
+def read_expenses(
     ctx: RunContextWrapper[FinancialContext],
-    month: int,
-    year: int
+    category: str | None = None,
+    start_date: str | None = None,
+    end_date: str | None = None
 ):
-    """Retrieve expenses for a given month and year.
+    """
+    Retrieve expenses using optional filters.
 
-    Month must be between 1 and 12.
+    Filters can be combined.
+
+    - category: Filter by expense category key.
+    - start_date: Include expenses on or after this date.
+    - end_date: Include expenses on or before this date.
+
+    Dates must follow ISO 8601 (YYYY-MM-DD).
+    Both date boundaries are inclusive.
+
+    If no filters are provided, retrieve all expenses.
+    Use the requested period to determine the appropriate
+    start and end dates.
     """
 
-    start_date = date(year, month, 1)
+    ctx.context.expenses = None
 
-    if month == 12:
-        end_date = date(year + 1, 1, 1)
-    else:
-        end_date = date(year, month + 1, 1)
+    if category is not None and category not in CATEGORIES:
+        return "Invalid category."
 
-    response = (
-        supabase.table("expenses")
-        .select("*")
-        .gte("expense_date", start_date.isoformat())
-        .lt("expense_date", end_date.isoformat())
-        .execute()
-    )
+    for value in (start_date, end_date):
+        if value is not None:
+            try:
+                parsed_date = datetime.strptime(value, "%Y-%m-%d")
+
+                if parsed_date.strftime("%Y-%m-%d") != value:
+                    return "Invalid date format. Use YYYY-MM-DD."
+
+            except ValueError:
+                return "Invalid date. Use YYYY-MM-DD."
+
+    if start_date is not None and end_date is not None:
+        if start_date > end_date:
+            return "Start date cannot be after end date."
+
+    query = supabase.table("expenses").select("*")
+
+    if category is not None:
+        query = query.eq("category", category)
+
+    if start_date is not None:
+        query = query.gte("expense_date", start_date)
+
+    if end_date is not None:
+        query = query.lte("expense_date", end_date)
+
+    response = query.execute()
 
     ctx.context.expenses = response.data
 

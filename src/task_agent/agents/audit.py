@@ -3,7 +3,7 @@ from agents import Agent, ModelSettings
 from pydantic import BaseModel
 from dotenv import load_dotenv
 
-from ..tools import read_expenses, read_expenses_by_month, calculate_total
+from ..tools import read_expenses, calculate_total
 
 load_dotenv()
 
@@ -71,6 +71,6 @@ audit_agent = Agent(
     """,
     model=model,
     model_settings=ModelSettings(parallel_tool_calls=False),
-    tools=[read_expenses, read_expenses_by_month, calculate_total],
+    tools=[read_expenses, calculate_total],
     output_type=DatabaseFeedback,
 )
