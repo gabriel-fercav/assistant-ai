@@ -84,6 +84,18 @@ INSTRUCTIONS = f"""
     - Infer the appropriate category without changing
     the original description.
 
+    EXPENSE UPDATE RULES:
+
+    - Always retrieve existing expenses before updating them.
+    - Use update_expenses to modify existing records.
+    - Only update fields explicitly requested by the user.
+    - Preserve all other fields.
+    - Never invent expense IDs.
+    - Ask for clarification if multiple expenses match
+    the user's request and the intended record is ambiguous.
+    - Never delete and recreate an expense to update it.
+    - Never repeat an update operation during audit corrections.
+
     OPERATIONAL RULES:
 
     - Only perform operations supported by the available tools.

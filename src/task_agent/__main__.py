@@ -13,8 +13,7 @@ async def chat(message, history):
             financial_agent,
             message,
             session=session,
-            context=FinancialContext(),
-            max_turns=10
+            context=FinancialContext()
         )
 
         return response.final_output
