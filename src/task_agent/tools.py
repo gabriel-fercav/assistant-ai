@@ -42,7 +42,7 @@ def add_expenses(amount: int, description: str, category: str, expense_date: str
 
 
 @function_tool(failure_error_function=None)
-def delete_expenses(id: int, amount: int):
+def delete_expenses(id: int):
     """
     Use this tool to delete user expenses.
     An expense should only be deleted if the user expressly asks for it.
