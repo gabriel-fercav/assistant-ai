@@ -22,17 +22,12 @@ audit_agent = Agent(
 
         TOOL USAGE:
 
-        - Independently retrieve current financial records
-        before validating financial claims.
-        - Use read_expenses for general expense queries.
-        - Use read_expenses_by_month when validating expenses
-        for a specific month and year.
-        - Always use calculate_total when validating totals
-        for the retrieved expenses.
-        - Never calculate expense totals yourself.
+        - Independently retrieve current records using read_expenses.
+        - Apply filters matching the original user request.
+        - Use the total returned by read_expenses when validating totals.
+        - Never calculate totals manually.
         - Avoid redundant tool calls.
-        - Return your evaluation once all necessary information
-        has been verified.
+        - Return your evaluation once verification is complete.
 
         SCOPE:
 

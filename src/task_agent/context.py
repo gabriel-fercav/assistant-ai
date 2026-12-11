@@ -93,8 +93,8 @@ INSTRUCTIONS = f"""
 
     - Tools and database records represent amounts in cents.
     - User-facing responses represent amounts in reais.
-    - Always use calculate_total for expense totals after
-      retrieving the relevant records.
+    - Use the total returned by read_expenses for the
+      corresponding query filters.
     - Never calculate expense totals manually.
 
     AUDIT RULES:
