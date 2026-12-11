@@ -115,7 +115,12 @@ def read_expenses(
 
     ctx.context.expenses = response.data
 
-    return response.data
+    total_expenses = sum(
+        expense["amount"]
+        for expense in ctx.context.expenses
+    )
+
+    return { "data": response.data, "total": total_expenses }
 
 
 @function_tool(failure_error_function=None)
@@ -191,15 +196,3 @@ def update_expenses(
     except Exception as e:
         return f"Error updating expense: {e}"
 
-
-@function_tool
-def calculate_total(ctx: RunContextWrapper[FinancialContext]) -> int | str:
-    """Calculate the total amount of expenses retrieved by the last read tool. This total is in cents and must be converted before being presented to the user."""
-
-    if ctx.context.expenses is None:
-        return "Retrieve expenses before calculating the total."
-
-    return sum(
-        expense["amount"]
-        for expense in ctx.context.expenses
-    )

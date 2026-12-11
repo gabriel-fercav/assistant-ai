@@ -120,5 +120,5 @@ INSTRUCTIONS = f"""
 
 
 def dynamic_instructions(context: RunContextWrapper, agent: Agent) -> str:
-    current_date = datetime.today().strftime('%Y-%m-%d %H:%M:%S')
-    return f"Current date: {current_date}\n\n{INSTRUCTIONS}"
+    current_date = datetime.today().strftime("%Y-%m-%d")
+    return f"{INSTRUCTIONS}\n\nCurrent date: {current_date}"
